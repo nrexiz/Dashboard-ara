@@ -1,4 +1,3 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 
 export function Loader({ message, full = false }) {
@@ -41,22 +40,4 @@ export function ErrorState({ error, onRetry, text }) {
   );
 }
 
-const ToastContext = createContext(() => {});
-export const useToast = () => useContext(ToastContext);
-
-export function ToastProvider({ children }) {
-  const [msg, setMsg] = useState('');
-  const timer = useRef(null);
-  const show = useCallback((text) => {
-    setMsg(text);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMsg(''), 4500);
-  }, []);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  return (
-    <ToastContext.Provider value={show}>
-      {children}
-      <div aria-live="polite" role="status">{msg ? <div className="toast">{msg}</div> : null}</div>
-    </ToastContext.Provider>
-  );
-}
+export { ToastProvider, useToast } from './Toast.jsx';

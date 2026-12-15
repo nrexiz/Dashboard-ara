@@ -5,21 +5,20 @@ import { useAsync } from '../hooks.js';
 import { useI18n } from '../i18n/index.jsx';
 import { Alert, Loader, useToast } from '../components/Feedback.jsx';
 import Icon from '../components/Icon.jsx';
+import PermAlerts from '../components/PermAlerts.jsx';
 import { useGuild } from './guildContext.js';
-
-const label = (flag) => flag.replace(/([a-z])([A-Z])/g, '$1 $2');
 
 export default function Home() {
   const { t, lang } = useI18n();
   const { guildId, overview, refresh, refreshing } = useGuild();
   const toast = useToast();
-  const audit = useAsync(() => api(`/guilds/${guildId}/audit`), [guildId, overview.fetchedAt], { minMs: 0 });
+  const audit = useAsync(() => api(`/guilds/${guildId}/audit`), [guildId, overview.fetchedAt]);
   const [error, setError] = useState(null);
 
   const doRefresh = async () => {
     setError(null);
     const r = await refresh();
-    if (r.ok) toast(t('home.refreshed')); else setError(r.error);
+    if (r.ok) toast({ kind: 'success', title: t('ui.toast.refreshedTitle'), body: t('home.refreshed') }); else setError(r.error);
   };
 
   if (refreshing) return <Loader message={t('loader.refresh')} />;
@@ -49,21 +48,10 @@ export default function Home() {
         </dl>
       </section>
 
-      <section className="panel" aria-labelledby="perms">
-        <h2 id="perms">{t('home.perms.title')}</h2>
-        {bot.missing.length === 0 ? (
-          <p>{t(bot.administrator ? 'home.perms.admin' : 'home.perms.ok')}</p>
-        ) : (
-          <>
-            <p>{t('home.perms.missing', { n: bot.missing.length })}</p>
-            <ul className="perm-list">
-              {bot.missing.map((m) => (
-                <li key={m.flag}><b>{label(m.flag)}</b><span>{t.has(`perm.${m.flag}`) ? t(`perm.${m.flag}`) : m.why}</span></li>
-              ))}
-            </ul>
-          </>
-        )}
-        <p className="help" style={{ marginTop: 'var(--s3)' }}>{t('home.perms.hint')}</p>
+      <section aria-labelledby="perms" className="perm-section">
+        <h2 id="perms" className="sr-only">{t('home.perms.title')}</h2>
+        <PermAlerts bot={bot} showOk />
+        <p className="help">{t('home.perms.hint')}</p>
       </section>
 
       <section className="panel" aria-labelledby="next">

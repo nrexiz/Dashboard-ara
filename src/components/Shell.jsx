@@ -1,5 +1,4 @@
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { GlassNav } from '@zakisheriff/liquid-glass';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useI18n } from '../i18n/index.jsx';
 import { useSession } from '../api/session.jsx';
 import { useGuild } from '../pages/guildContext.js';
@@ -23,11 +22,7 @@ export default function Shell() {
   const { t } = useI18n();
   const { user, logout } = useSession();
   const { guild } = useGuild();
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
   const base = `/g/${guild.id}`;
-
-  const active = Math.max(0, ITEMS.findIndex((it) => (it.to ? pathname.startsWith(`${base}/${it.to}`) : pathname === base || pathname === `${base}/`)));
 
   return (
     <div className="app">
@@ -66,14 +61,13 @@ export default function Shell() {
         </main>
       </div>
 
-      <div className="bottom-nav">
-        <GlassNav
-          activeIndex={active}
-          onChange={(i) => navigate(ITEMS[i].to ? `${base}/${ITEMS[i].to}` : base)}
-          aria-label={t('nav.mobile')}
-          items={ITEMS.map((it) => ({ label: t(`nav.${it.key}`), icon: <Icon name={it.icon} /> }))}
-        />
-      </div>
+      <nav className="bottom-nav" aria-label={t('nav.mobile')}>
+        {ITEMS.map((it) => (
+          <NavLink key={it.key} to={it.to ? `${base}/${it.to}` : base} end={it.end} className="bn-item">
+            <Icon name={it.icon} /><span>{t(`nav.${it.key}`)}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }
