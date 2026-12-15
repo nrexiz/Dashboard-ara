@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useI18n } from './i18n/index.jsx';
 import { useSession } from './api/session.jsx';
@@ -9,8 +10,8 @@ import GuildLayout from './pages/GuildLayout.jsx';
 import Home from './pages/Home.jsx';
 import Modules from './pages/Modules.jsx';
 import ModuleEditor from './pages/ModuleEditor.jsx';
-import Docs from './pages/Docs.jsx';
-import Beta from './pages/Beta.jsx';
+const Docs = lazy(() => import('./pages/Docs.jsx'));
+const Beta = lazy(() => import('./pages/Beta.jsx'));
 import NotFound from './pages/NotFound.jsx';
 
 function RequireAuth() {
@@ -35,12 +36,13 @@ function PublicDocs() {
           <LangButton />
         </div>
       </header>
-      <main id="main"><Docs /></main>
+      <main id="main"><Suspense fallback={<Loader message={t('loader.docs')} />}><Docs /></Suspense></main>
     </div>
   );
 }
 
 export default function App() {
+  const { t } = useI18n();
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
@@ -52,8 +54,8 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="modules" element={<Modules />} />
           <Route path="modules/:moduleId" element={<ModuleEditor />} />
-          <Route path="docs" element={<Docs />} />
-          <Route path="beta" element={<Beta />} />
+          <Route path="docs" element={<Suspense fallback={<Loader message={t('loader.docs')} />}><Docs /></Suspense>} />
+          <Route path="beta" element={<Suspense fallback={<Loader message={t('loader.beta')} />}><Beta /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>

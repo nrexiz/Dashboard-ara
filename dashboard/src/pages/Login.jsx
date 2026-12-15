@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { GlassCard } from '@zakisheriff/liquid-glass';
 import { useI18n } from '../i18n/index.jsx';
 import { useSession } from '../api/session.jsx';
 import { Alert, Loader } from '../components/Feedback.jsx';
@@ -29,7 +28,7 @@ export default function Login() {
   return (
     <main className="login">
       <img className="mascot" src="/img/vermeil.webp" alt="" width="640" height="640" />
-      <GlassCard className="login-card">
+      <div className="login-card">
         <div>
           <h1>{t('login.title')}</h1>
           <p className="muted" style={{ marginTop: 'var(--s3)' }}>{t('login.lead')}</p>
@@ -42,7 +41,7 @@ export default function Login() {
           <Link to="/docs" className="btn text sm">{t('login.docsLink')}</Link>
           <LangButton />
         </div>
-      </GlassCard>
+      </div>
     </main>
   );
 }
