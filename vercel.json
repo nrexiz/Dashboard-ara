@@ -4,11 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-<<<<<<< HEAD
-    { "source": "/api/:path*", "destination": "https://api.aradevelopment.site/api/:path*" }
-=======
     { "source": "/api/:path*", "destination": "https://api.aradevelopment.site/api/:path*" },
->>>>>>> 02474ee (fix vercel err)
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
