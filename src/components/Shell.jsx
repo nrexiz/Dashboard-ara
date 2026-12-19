@@ -15,7 +15,12 @@ const ITEMS = [
 
 export function LangButton({ className = 'btn text sm' }) {
   const { t, toggle } = useI18n();
-  return <button type="button" className={className} onClick={toggle} lang={t('common.language') === 'English' ? 'en' : 'id'}>{t('common.language')}</button>;
+  const name = t('common.languageName');
+  return (
+    <button type="button" className={`${className} lang-btn`} onClick={toggle} lang={name === 'English' ? 'en' : 'id'} aria-label={t('common.languageSwitch', { name })} title={name}>
+      {t('common.language')}
+    </button>
+  );
 }
 
 export default function Shell() {

@@ -25,26 +25,26 @@ function channelOptions(t, resources, kinds, need) {
 }
 
 /** Pilih channel. `spec.kinds` membatasi jenis, `need` ('send' | 'view' | 'none') menentukan izin bot. */
-export function ChannelSelect({ resources, spec, value, onChange, id, describedBy, invalid, multiple }) {
+export function ChannelSelect({ resources, spec, value, onChange, id, describedBy, invalid, multiple, disabled }) {
   const { t } = useI18n();
   const need = spec.need === 'webhook' ? 'view' : spec.need || (spec.kinds.includes('text') || spec.kinds.includes('announcement') ? 'send' : 'view');
   const options = useMemo(() => channelOptions(t, resources, spec.kinds, need), [t, resources, spec.kinds, need]);
   return (
     <Picker
       id={id} options={options} value={value} onChange={onChange} multiple={multiple} max={spec.max} nullable={spec.nullable !== false}
-      placeholder={t(multiple ? 'ui.picker.channels' : 'ui.picker.channel')} describedBy={describedBy} invalid={invalid}
+      placeholder={t(multiple ? 'ui.picker.channels' : 'ui.picker.channel')} describedBy={describedBy} invalid={invalid} disabled={disabled}
     />
   );
 }
 
 /** Pilih kategori channel (tanpa syarat izin kirim). */
-export function CategorySelect({ resources, spec, value, onChange, id, describedBy, invalid, multiple }) {
+export function CategorySelect({ resources, spec, value, onChange, id, describedBy, invalid, multiple, disabled }) {
   const { t } = useI18n();
   const options = useMemo(() => channelOptions(t, resources, ['category'], 'none'), [t, resources]);
   return (
     <Picker
       id={id} options={options} value={value} onChange={onChange} multiple={multiple} max={spec.max} nullable={spec.nullable !== false}
-      placeholder={t(multiple ? 'ui.picker.categories' : 'ui.picker.category')} describedBy={describedBy} invalid={invalid}
+      placeholder={t(multiple ? 'ui.picker.categories' : 'ui.picker.category')} describedBy={describedBy} invalid={invalid} disabled={disabled}
     />
   );
 }
@@ -54,7 +54,7 @@ function colorDot(c) {
   return <span className="role-dot" style={hex ? { background: hex } : undefined} />;
 }
 
-export function RoleSelect({ resources, spec, value, onChange, id, describedBy, invalid, multiple }) {
+export function RoleSelect({ resources, spec, value, onChange, id, describedBy, invalid, multiple, disabled }) {
   const { t } = useI18n();
   const options = useMemo(() => [...resources.roles].sort((a, b) => b.position - a.position).map((r) => {
     const locked = !!spec.assignable && !r.assignable;
@@ -63,7 +63,7 @@ export function RoleSelect({ resources, spec, value, onChange, id, describedBy, 
   return (
     <Picker
       id={id} options={options} value={value} onChange={onChange} multiple={multiple} max={spec.max} nullable={spec.nullable !== false}
-      placeholder={t(multiple ? 'ui.picker.roles' : 'ui.picker.role')} describedBy={describedBy} invalid={invalid}
+      placeholder={t(multiple ? 'ui.picker.roles' : 'ui.picker.role')} describedBy={describedBy} invalid={invalid} disabled={disabled}
       renderChip={(o, rid) => <>{o?.lead}{o?.label ?? rid}</>}
     />
   );

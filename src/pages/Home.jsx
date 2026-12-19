@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, errorText } from '../api/client.js';
-import { useAsync } from '../hooks.js';
+import { errorText } from '../api/client.js';
 import { useI18n } from '../i18n/index.jsx';
 import { Alert, Loader, useToast } from '../components/Feedback.jsx';
 import Icon from '../components/Icon.jsx';
+import ChangeLog from '../components/ChangeLog.jsx';
 import PermAlerts from '../components/PermAlerts.jsx';
 import { useGuild } from './guildContext.js';
 
@@ -12,7 +12,6 @@ export default function Home() {
   const { t, lang } = useI18n();
   const { guildId, overview, refresh, refreshing } = useGuild();
   const toast = useToast();
-  const audit = useAsync(() => api(`/guilds/${guildId}/audit`), [guildId, overview.fetchedAt]);
   const [error, setError] = useState(null);
 
   const doRefresh = async () => {
@@ -63,26 +62,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="panel" aria-labelledby="audit">
-        <h2 id="audit">{t('home.audit.title')}</h2>
-        {audit.status === 'ready' && !audit.data.items.length ? <p className="muted">{t('home.audit.empty')}</p> : null}
-        {audit.status === 'ready' && audit.data.items.length ? (
-          <ul className="list">
-            {audit.data.items.map((a, i) => {
-              const name = t.has(`m.${a.module}.name`) ? t(`m.${a.module}.name`) : t('nav.beta');
-              const fields = Object.keys(a.changes).map((k) => (t.has(`f.${a.module}.${k}.label`) ? t(`f.${a.module}.${k}.label`) : k)).join(', ');
-              return (
-                <li key={`${a.at}-${i}`} className="module-row">
-                  <div className="main">
-                    <div className="row-title">{name}: {a.module === 'beta' ? t('home.audit.created') : fields}</div>
-                    <div className="desc">{t('home.audit.by', { name: a.userName || a.userId })}, {new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(a.at))}</div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-      </section>
+      <ChangeLog guildId={guildId} version={overview.fetchedAt} />
     </>
   );
 }

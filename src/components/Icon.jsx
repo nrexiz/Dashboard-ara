@@ -14,6 +14,9 @@ const P = {
   trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',
   edit: 'M5 19l1-4L16.5 4.5a2 2 0 0 1 3 3L9 18zM14 7l3 3',
   servers: 'M4 6h16v5H4zM4 13h16v5H4zM7 8.5h.01M7 15.5h.01',
+  up: 'M12 19V6M6 11l6-6 6 6',
+  down: 'M12 5v13M6 13l6 6 6-6',
+  flame: 'M12 3c1 3 4 4.5 4 8.5A4 4 0 0 1 12 15.5 4 4 0 0 1 8 11.5c0-1.5.7-2.5 1.5-3.5C10 9 11 9 11 7.5 11 6 11.5 4.5 12 3zM12 21c-2.8 0-5-1.8-5-4.5',
 };
 
 export default function Icon({ name, size = 22, ...rest }) {

@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import Switch from './Switch.jsx';
 import { CategorySelect, ChannelSelect, RoleSelect } from './Selects.jsx';
+import V2Editor from './V2Editor.jsx';
 
 export const fallbackValue = (spec) => {
   if (spec.type === 'bool') return false;
-  if (['roles', 'channels', 'strings', 'list', 'flags'].includes(spec.type)) return [];
+  if (['roles', 'channels', 'strings', 'list', 'flags', 'v2'].includes(spec.type)) return [];
   if (spec.nullable) return null;
   if (spec.type === 'enum') return spec.values[0];
   if (spec.type === 'int' || spec.type === 'number') return spec.min ?? 0;
@@ -155,11 +156,21 @@ export default function FormField({ mod, spec, value, onChange, errors, resource
     case 'channel':
     case 'channels': {
       const Comp = spec.kinds.every((k) => k === 'category') ? CategorySelect : ChannelSelect;
-      return wrap(<Comp id={id} resources={resources} spec={spec} value={value} onChange={onChange} describedBy={describedBy} invalid={invalid} multiple={spec.type === 'channels'} />);
+      return wrap(<Comp id={id} resources={resources} spec={spec} value={value} onChange={onChange} describedBy={describedBy} invalid={invalid} disabled={readonly} multiple={spec.type === 'channels'} />);
     }
     case 'role':
     case 'roles':
-      return wrap(<RoleSelect id={id} resources={resources} spec={spec} value={value} onChange={onChange} describedBy={describedBy} invalid={invalid} multiple={spec.type === 'roles'} />);
+      return wrap(<RoleSelect id={id} resources={resources} spec={spec} value={value} onChange={onChange} describedBy={describedBy} invalid={invalid} disabled={readonly} multiple={spec.type === 'roles'} />);
+
+    case 'v2':
+      return (
+        <fieldset className="field fieldset" aria-describedby={describedBy}>
+          <legend className="label">{label}</legend>
+          {help}
+          <V2Editor id={id} spec={spec} value={value} onChange={onChange} errors={errors} path={fpath} disabled={readonly} />
+          {locked}{err}
+        </fieldset>
+      );
 
     case 'list': {
       const rows = value || [];

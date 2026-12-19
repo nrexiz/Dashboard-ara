@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, errorText, ApiError } from '../api/client.js';
 import { useI18n } from '../i18n/index.jsx';
 import { useGuild } from '../pages/guildContext.js';
 import { Alert, useToast } from './Feedback.jsx';
+import AutosaveCard, { AUTOSAVE_MS } from './AutosaveCard.jsx';
 import FormField, { isVisible } from './FormField.jsx';
+import ModulePreview from './ModulePreview.jsx';
 import PermAlerts from './PermAlerts.jsx';
 import Tabs from './Tabs.jsx';
 import Switch from './Switch.jsx';
-import Icon from './Icon.jsx';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Formulir semua pengaturan satu modul: tab grup, bagian, simpan massal dengan bar simpan. */
+/** Formulir semua pengaturan satu modul: tab grup, bagian, dan simpan otomatis 7 detik setelah perubahan terakhir. */
 export default function ModuleForm({ module: m, onSaved, name, showToggle = true }) {
   const { t } = useI18n();
   const { guildId, overview } = useGuild();
@@ -21,12 +23,21 @@ export default function ModuleForm({ module: m, onSaved, name, showToggle = true
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [group, setGroup] = useState(m.groups?.[0]);
+  const [auto, setAuto] = useState('idle');
+  const [seconds, setSeconds] = useState(AUTOSAVE_MS / 1000);
+  const [run, setRun] = useState(0);
+  const timer = useRef(null);
+  const ticker = useRef(null);
+  const pending = useRef(false);
+
+  const locked = Boolean(m.beta?.locked);
 
   useEffect(() => { setDraft(m.values || {}); setErrors({}); setFormError(null); }, [m]);
   useEffect(() => { setGroup((g) => (m.groups?.includes(g) ? g : m.groups?.[0])); }, [m.id, m.groups]);
 
   const changed = useMemo(() => Object.fromEntries(Object.keys(draft).filter((k) => !same(draft[k], m.values?.[k])).map((k) => [k, draft[k]])), [draft, m.values]);
   const dirty = Object.keys(changed).length > 0;
+  const changeKey = JSON.stringify(changed);
   const fieldsOf = (g) => m.fields.filter((f) => f.group === g);
 
   const patch = async (body, okToast) => {
@@ -36,26 +47,73 @@ export default function ModuleForm({ module: m, onSaved, name, showToggle = true
     return module;
   };
 
+  const clearTimers = useCallback(() => {
+    clearTimeout(timer.current);
+    clearInterval(ticker.current);
+  }, []);
+  const stopTimers = useCallback(() => {
+    clearTimers();
+    pending.current = false;
+  }, [clearTimers]);
+
   const save = async (e) => {
     e?.preventDefault();
-    if (!dirty || saving) return;
-    setSaving(true); setErrors({}); setFormError(null);
+    if (!dirty || saving || locked) return;
+    stopTimers();
+    setSaving(true); setAuto('saving'); setErrors({}); setFormError(null);
     try {
       await patch(changed, { kind: 'success', title: t('ui.toast.savedTitle'), body: t('ui.toast.savedBody', { name }) });
+      setAuto('idle');
     } catch (err) {
       const list = err instanceof ApiError && err.code === 'validation_failed' ? err.data.fields || [] : [];
       if (list.length) {
         setErrors(Object.fromEntries(list.map((f) => [f.field, f.code])));
-        // Pindah ke tab yang berisi galat pertama.
         const first = list[0].field.replace(/\[\d+\].*$/, '');
         const hit = m.fields.find((f) => f.key === first);
         if (hit?.group) setGroup(hit.group);
       }
       setFormError(err);
+      setAuto('failed');
       toast({ kind: 'error', title: t('ui.toast.errorTitle'), body: errorText(t, err) });
     }
     setSaving(false);
   };
+
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  const live = useRef({});
+  live.current = { changed, dirty, locked, guildId, id: m.id, name, onSaved, toast, t };
+
+  useEffect(() => {
+    stopTimers();
+    if (!dirty || locked || m.available === false) { if (!dirty) setAuto('idle'); return undefined; }
+    const end = Date.now() + AUTOSAVE_MS;
+    pending.current = true;
+    setAuto('counting'); setSeconds(AUTOSAVE_MS / 1000); setRun((r) => r + 1);
+    ticker.current = setInterval(() => setSeconds(Math.max(1, Math.ceil((end - Date.now()) / 1000))), 250);
+    timer.current = setTimeout(() => { stopTimers(); saveRef.current(); }, AUTOSAVE_MS);
+    return clearTimers;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [changeKey, locked]);
+
+  // Pindah halaman saat hitung mundur masih jalan: simpan sekarang agar perubahan tidak hilang.
+  useEffect(() => () => {
+    if (!pending.current) return;
+    const { changed: body, guildId: gid, id, name: nm, onSaved: done, toast: say, t: tr } = live.current;
+    api(`/guilds/${gid}/modules/${id}`, { method: 'PATCH', body })
+      .then(({ module }) => { done(module); say({ kind: 'success', title: tr('ui.toast.savedTitle'), body: tr('ui.toast.savedBody', { name: nm }) }); })
+      .catch((err) => say({ kind: 'error', title: tr('ui.toast.errorTitle'), body: errorText(tr, err) }));
+  }, []);
+
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  const cancelAuto = () => { stopTimers(); setAuto('paused'); };
+  const discard = () => { stopTimers(); setDraft(m.values || {}); setErrors({}); setFormError(null); setAuto('idle'); };
 
   const toggleKey = m.toggle;
   const [toggling, setToggling] = useState(false);
@@ -77,6 +135,11 @@ export default function ModuleForm({ module: m, onSaved, name, showToggle = true
   return (
     <form onSubmit={save} noValidate className="module-form">
       <PermAlerts bot={overview.bot} needs={m.needs?.length ? m.needs : null} />
+      {locked ? (
+        <Alert kind="warn" title={t('ui.beta.lockedTitle')}>
+          {t('ui.beta.lockedBody')} <Link to={`/g/${guildId}/beta`}>{t('ui.beta.open')}</Link>
+        </Alert>
+      ) : null}
       {m.available === false ? <Alert kind="warn">{t('modules.notReady', { cmd: m.command })}</Alert> : null}
       {m.error ? <Alert kind="bad">{t('modules.readFailed')}</Alert> : null}
       {formError && !unmatched.length && !Object.keys(errors).length ? <Alert kind="bad">{errorText(t, formError)}</Alert> : null}
@@ -86,33 +149,34 @@ export default function ModuleForm({ module: m, onSaved, name, showToggle = true
         <div className="panel switch-panel">
           <div className="switch-row">
             <div><strong id={`tg-${m.id}`}>{t('modules.toggleLabel', { name })}</strong><p className="help" style={{ margin: 0 }}>{t(`modules.status.${m.values?.[toggleKey] ? 'on' : 'off'}`)}</p></div>
-            <Switch checked={!!m.values?.[toggleKey]} disabled={toggling || saving || !!m.error} onChange={flip} aria-labelledby={`tg-${m.id}`} />
+            <Switch checked={!!m.values?.[toggleKey]} disabled={toggling || saving || locked || !!m.error} onChange={flip} aria-labelledby={`tg-${m.id}`} />
           </div>
         </div>
       ) : null}
 
       {tabs.length > 1 ? <Tabs items={tabs} value={group} onChange={setGroup} label={t('ui.tabs.groups')} idPrefix={`g-${m.id}`} /> : null}
 
-      <div className="panel" id={`g-${m.id}-panel`} role="tabpanel" aria-labelledby={`g-${m.id}-${group}`}>
+      <div className="panel panel-swap" key={group} id={`g-${m.id}-panel`} role="tabpanel" aria-labelledby={`g-${m.id}-${group}`}>
         {visible.map((spec) => {
           const head = spec.section && spec.section !== lastSection ? spec.section : null;
           lastSection = spec.section || lastSection;
           return (
             <div key={spec.key}>
               {head ? <h3 className="section-title">{t.has(`s.${m.id}.${head}`) ? t(`s.${m.id}.${head}`) : head}</h3> : null}
-              <FormField mod={m.id} spec={spec} value={draft[spec.key]} resources={overview.resources} errors={errors} onChange={(v) => setDraft((d) => ({ ...d, [spec.key]: v }))} />
+              <FormField mod={m.id} spec={spec} value={draft[spec.key]} resources={overview.resources} errors={errors} readOnlyAll={locked} onChange={(v) => setDraft((d) => ({ ...d, [spec.key]: v }))} />
             </div>
           );
         })}
       </div>
 
-      <div className={`savebar${dirty ? ' show' : ''}`} role="region" aria-label={t('common.save')} aria-hidden={!dirty}>
-        <span>{t('ui.editor.dirty')}</span>
-        <div className="actions" style={{ margin: 0 }}>
-          <button type="button" className="btn outline sm" disabled={saving} tabIndex={dirty ? 0 : -1} onClick={() => { setDraft(m.values); setErrors({}); setFormError(null); }}>{t('ui.editor.discard')}</button>
-          <button type="submit" className="btn sm" disabled={saving || m.available === false} tabIndex={dirty ? 0 : -1}><Icon name="check" size={18} /> {saving ? t('ui.editor.saving') : t('common.save')}</button>
-        </div>
-      </div>
+      <ModulePreview moduleId={m.id} group={group} draft={draft} />
+
+      {dirty && !locked && auto !== 'idle' ? (
+        <AutosaveCard
+          state={auto} seconds={seconds} run={run} name={name}
+          onCancel={cancelAuto} onSaveNow={() => save()} onDiscard={discard}
+        />
+      ) : null}
     </form>
   );
 }

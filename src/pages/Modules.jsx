@@ -28,8 +28,9 @@ const Row = memo(function Row({ m, base, busy, onToggle, t }) {
         <span className="row-title">{name}</span>
         <span className="desc" style={{ display: 'block' }}>{t(`m.${m.id}.desc`)}</span>
       </Link>
+      {m.beta ? <span className={`badge ${m.beta.locked ? 'warn' : 'on'}`}>{t('ui.beta.badge')}</span> : null}
       {st ? <span className={`badge ${st === 'on' ? 'on' : st === 'unavailable' ? 'warn' : st === 'error' ? 'bad' : ''}`}>{t(`modules.status.${st}`)}</span> : null}
-      {m.toggle && m.available !== false && !m.error ? (
+      {m.toggle && m.available !== false && !m.error && !m.beta?.locked ? (
         <Switch checked={m.enabled === true} disabled={busy} onChange={(next) => onToggle(m, next)} aria-label={t('modules.toggleLabel', { name })} />
       ) : null}
       <Icon name="chevron" size={18} className="chev" />
@@ -85,8 +86,9 @@ export default function Modules() {
   else if (list.status === 'loading') body = <Loader message={t('loader.modules')} />;
   else if (list.status === 'error') body = <ErrorState error={list.error} text={(e) => errorText(t, e)} onRetry={() => list.reload()} />;
   else {
-    const web = modules.filter((m) => m.writable && m.id !== 'general');
-    const discord = modules.filter((m) => !m.writable);
+    const editable = (m) => m.writable || m.content;
+    const web = modules.filter((m) => editable(m) && m.id !== 'general');
+    const discord = modules.filter((m) => !editable(m));
     const base = `/g/${guildId}`;
     body = (
       <>

@@ -11,6 +11,24 @@ const pick = (...ks) => Object.fromEntries(ks.map((k) => [k, ACTION[k]]));
 const RULE_ACTIONS = pick('report', 'warn', 'mute', 'timeout', 'kick', 'ban', 'temprole', 'role', 'message');
 
 const F = {
+  warnpunish: {
+    warn_count: { l: ['Jumlah warn', 'Warn count'], h: ['Hukuman jalan saat total warn member sama dengan angka ini (1 sampai 99).', 'The punishment runs when the member total warns equals this number (1 to 99).'] },
+    action: {
+      l: ['Hukuman', 'Punishment'],
+      h: ['Beberapa hukuman boleh dipasang di angka warn yang sama.', 'Several punishments can share the same warn count.'],
+      v: pick('mute', 'kick', 'ban', 'tempban', 'temprole', 'role'),
+    },
+    duration_s: { l: ['Durasi (detik)', 'Duration (seconds)'], h: ['Wajib untuk mute, ban sementara, dan role sementara. Mute lewat timeout maksimal 28 hari (2419200 detik).', 'Required for mute, temporary ban and temporary role. A timeout mute is limited to 28 days (2419200 seconds).'] },
+    role_id: { l: ['Role', 'Role'], h: ['Wajib untuk role sementara dan beri role.', 'Required for temporary role and give role.'] },
+  },
+  reasons: {
+    key: { l: ['Key', 'Key'], h: ['Kata yang diketik saat memberi hukuman. Maksimal 50 karakter, tidak membedakan huruf besar atau kecil.', 'The word typed when giving a punishment. Up to 50 characters, case insensitive.'] },
+    text: { l: ['Teks alasan', 'Reason text'], h: ['Teks ini masuk ke pesan hukuman dan audit log. Maksimal 512 karakter.', 'This text goes into the punishment message and the audit log. Up to 512 characters.'] },
+  },
+  v2: {
+    label: { l: ['Label', 'Label'], h: ['Nama untuk mengenali pesan ini di daftar.', 'A name to recognise this message in the list.'] },
+    components: { l: ['Isi pesan', 'Message content'] },
+  },
   autoresponder: {
     trigger: { l: ['Kata pemicu', 'Trigger word'], h: ['Bot membalas bila pesan memuat kata ini. Tidak membedakan huruf besar/kecil.', 'The bot replies when a message contains this word. Case insensitive.'] },
     response_type: { l: ['Jenis balasan', 'Reply type'], v: { text: ['Teks', 'Text'], embed: ['Embed', 'Embed'] } },
@@ -42,11 +60,12 @@ const F = {
     ban_purge_reason: { l: ['Alasan bawaan ban', 'Default ban reason'], h: ['Dipakai bila moderator tidak mengisi alasan.', 'Used when a moderator gives no reason.'] },
   },
   welcome: {
+    v2_components: { l: ['Isi pesan Components V2', 'Components V2 message content'], h: ['Variabel seperti {user.name} diganti saat pesan dikirim.', 'Variables such as {user.name} are replaced when the message is sent.'] },
     enabled: { l: ['Aktifkan welcome', 'Enable welcome'] },
     channel_id: { l: ['Channel welcome', 'Welcome channel'] },
     send_delay_s: { l: ['Jeda kirim (detik)', 'Send delay (seconds)'], h: ['0 berarti langsung.', '0 means immediately.'] },
     delete_delay_s: { l: ['Hapus otomatis setelah (detik)', 'Auto delete after (seconds)'], h: ['0 berarti tidak dihapus.', '0 means never deleted.'] },
-    message_type: { l: ['Jenis pesan', 'Message type'], h: ['Components V2 diatur lewat /welcome setup di Discord.', 'Components V2 is configured with /welcome setup in Discord.'], v: { text: ['Teks', 'Text'], embed: ['Embed', 'Embed'], v2: ['Components V2', 'Components V2'] } },
+    message_type: { l: ['Jenis pesan', 'Message type'], h: ['Embed dan Components V2 bisa diubah di sini. Teks, gambar, dan pemisah didukung.', 'Embeds and Components V2 can be edited here. Text, images and separators are supported.'], v: { text: ['Teks', 'Text'], embed: ['Embed', 'Embed'], v2: ['Components V2', 'Components V2'] } },
     text_content: { l: ['Isi pesan', 'Message text'], h: ['Mendukung variabel seperti {user} dan {server}.', 'Supports variables such as {user} and {server}.'] },
     'embed.title': { l: ['Judul embed', 'Embed title'] },
     'embed.description': { l: ['Deskripsi embed', 'Embed description'] },
@@ -143,6 +162,8 @@ const F = {
     ping_role_ids: { l: ['Role yang di-ping', 'Roles to ping'], h: ['Maksimal 5 role.', 'Up to 5 roles.'] },
   },
   boost: {
+    'boost_message.type': { l: ['Jenis pesan boost', 'Boost message type'], v: { text: ['Teks', 'Text'], embed: ['Embed', 'Embed'], v2: ['Components V2', 'Components V2'] } },
+    'boost_message.v2_components': { l: ['Isi pesan Components V2', 'Components V2 message content'] },
     boost_roles: { l: ['Role booster', 'Booster roles'] },
     boost_channels: { l: ['Channel boost', 'Boost channels'] },
     auto_delete: { l: ['Hapus custom role saat boost berhenti', 'Delete custom role when boost ends'] },
@@ -262,7 +283,7 @@ const GROUPS = {
   leveling: { main: ['Dasar', 'Basics'], xp: ['XP', 'XP'], levelup: ['Level up', 'Level up'], rewards: ['Reward', 'Rewards'], ignore: ['Diabaikan', 'Ignored'], multipliers: ['Pengali', 'Multipliers'] },
   automod: { main: ['Dasar', 'Basics'], block_word: ['Kata', 'Words'], block_link: ['Link', 'Links'], phishing: ['Phishing', 'Phishing'], honeypot: ['Honeypot', 'Honeypot'], rules: ['Aturan pesan', 'Message rules'], whitelist: ['Pengecualian', 'Exemptions'], access: ['Akses perintah', 'Command access'] },
   reportmod: { main: ['Laporan', 'Reports'] },
-  boost: { main: ['Dasar', 'Basics'], custom_role: ['Custom role', 'Custom role'] },
+  boost: { main: ['Dasar', 'Basics'], message: ['Pesan boost', 'Boost message'], custom_role: ['Custom role', 'Custom role'] },
   streak: { main: ['Dasar', 'Basics'], detect: ['Deteksi', 'Detection'], shield: ['Shield dan pemulihan', 'Shield and recovery'], ping: ['Pengingat', 'Reminders'], card: ['Kartu', 'Card'], blacklist: ['Blacklist', 'Blacklist'] },
   logging: { main: ['Channel log', 'Log channels'] },
   verification: { main: ['Dasar', 'Basics'], rules: ['Aturan', 'Rules'] },
