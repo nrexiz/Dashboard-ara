@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/index.jsx';
+import ColorPicker from './ColorPicker.jsx';
 import Icon from './Icon.jsx';
 import Switch from './Switch.jsx';
 import V2Preview from './V2Preview.jsx';
@@ -14,7 +15,6 @@ const BLANK = {
   row: () => ({ type: 1, components: [{ type: 2, style: 5, label: '', url: '' }] }),
 };
 const countNodes = (list) => list.reduce((n, c) => n + 1 + (c?.type === 17 || c?.type === 1 ? countNodes(c.components || []) : 0), 0);
-const toHex = (n) => `#${Number(n ?? 0).toString(16).padStart(6, '0')}`;
 const move = (list, i, d) => { const j = i + d; if (j < 0 || j >= list.length) return list; const c = list.slice(); [c[i], c[j]] = [c[j], c[i]]; return c; };
 
 /** Edit terbatas untuk komponen interaktif tersimpan: label, gaya, status tombol, dan teks Section. */
@@ -130,9 +130,8 @@ function Block({ node, index, count, nested, allow, disabled, atLimit, onChange,
             <Switch id={`${id}-ac`} checked={on} disabled={disabled} onChange={(v) => { const { accent_color: _drop, ...rest } = node; onChange(v ? { ...rest, accent_color: 0x5865F2 } : rest); }} />
           </div>
           {on ? (
-            <div className="color-row field">
-              <input type="color" className="color-input" aria-label={t('ui.v2.accent')} value={toHex(node.accent_color)} disabled={disabled} onChange={(e) => onChange({ ...node, accent_color: parseInt(e.target.value.slice(1), 16) })} />
-              <span className="mono">{toHex(node.accent_color)}</span>
+            <div className="field">
+              <ColorPicker id={`${id}-acc`} value={node.accent_color} disabled={disabled} label={t('ui.v2.accent')} onChange={(n) => onChange({ ...node, accent_color: n ?? 0x5865F2 })} />
             </div>
           ) : null}
           <BlockList list={node.components || []} onList={(components) => onChange({ ...node, components })} allow={allow} nested disabled={disabled} atLimit={atLimit} uid={id} />

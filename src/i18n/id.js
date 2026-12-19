@@ -127,7 +127,6 @@ export default {
     logging: { name: 'Log', desc: 'Catatan aktivitas server ke channel log.' },
     verification: { name: 'Verifikasi', desc: 'Tombol verifikasi untuk member baru.' },
     ticket: { name: 'Tiket', desc: 'Panel tiket bantuan dan transkrip.' },
-    messaging: { name: 'Embed dan pesan', desc: 'Kirim dan ubah pesan embed lewat builder.' },
     sticky: { name: 'Sticky message', desc: 'Pesan yang selalu muncul di bawah channel.' },
     reactionRoles: { name: 'Reaction roles', desc: 'Pilih role lewat tombol atau reaction.' },
     autoresponder: { name: 'Autoresponder', desc: 'Balasan otomatis untuk kata tertentu.' },
@@ -318,10 +317,11 @@ export default {
     },
     beta: { badge: 'Beta', lockedTitle: 'Modul ini masuk daftar beta', lockedBody: 'Server ini belum punya beta key aktif, jadi perubahan tidak disimpan. Pengaturan hanya bisa dilihat.', activeTitle: 'Modul beta', activeBody: 'Server ini punya beta key aktif, jadi perubahan tetap disimpan.', open: 'Buka halaman Beta' },
     crumb: { aria: 'Jalur halaman', modules: 'Modul', command: 'Command' },
+    color: { title: 'Pilih warna', grid: 'Palet', spectrum: 'Spektrum', sliders: 'Slider', hue: 'Rona', red: 'Merah', green: 'Hijau', blue: 'Biru', hex: 'Kode hex', presets: 'Warna cepat', done: 'Selesai', none: 'Tanpa warna', area: 'Saturasi dan kecerahan', areaValue: 'Saturasi {s}%, kecerahan {v}%', invalid: 'Pakai format #RRGGBB, misalnya #5865F2.' },
     info: { title: 'Info modul', status: 'Status', commandLabel: 'Perintah di Discord', docs: 'Lihat di docs' },
     preview: {
       title: 'Pratinjau', note: 'Perkiraan tampilan. Hasil akhirnya digambar atau dikirim oleh bot.', empty: 'Belum ada isi pesan untuk dipratinjau.', vars: 'Variabel seperti {user.name} diganti saat pesan dikirim.',
-      streak: { sample: 'Contoh tata letak kartu. Angka di sini bukan data server.', label: 'Streak', days: 'hari', pair: 'Kamu dan teman', avatar: 'Avatar' },
+      streak: { sample: 'Contoh kartu dengan user a dan user b. Warna api mengikuti jumlah hari (TikTok) atau acak (Pelangi).', alt: 'Kartu streak tema {theme}, gaya api {mode}' },
     },
     v2: {
       title: 'Komponen V2', count: '{n} dari {max} komponen', add: 'Tambah blok', kind: { text: 'Teks', media: 'Gambar', separator: 'Pemisah', container: 'Container', row: 'Tombol link', locked: 'Tombol atau menu' },

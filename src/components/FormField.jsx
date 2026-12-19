@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import Switch from './Switch.jsx';
 import { CategorySelect, ChannelSelect, RoleSelect } from './Selects.jsx';
+import ColorPicker from './ColorPicker.jsx';
 import V2Editor from './V2Editor.jsx';
 
 export const fallbackValue = (spec) => {
@@ -141,14 +142,7 @@ export default function FormField({ mod, spec, value, onChange, errors, resource
       );
 
     case 'color':
-      return wrap(
-        <div className="color-row">
-          <input id={id} type="color" className="color-input" value={toHex(value)} disabled={readonly} onChange={(e) => onChange(fromHex(e.target.value))} aria-label={t('ui.editor.color')} />
-          <input className="input mono num" type="text" value={value == null ? '' : toHex(value)} placeholder="#RRGGBB" disabled={readonly} aria-label={t('ui.editor.color')} aria-invalid={invalid || undefined}
-            onChange={(e) => { const s = e.target.value; if (s === '' && spec.nullable) onChange(null); else { const n = fromHex(s); if (n != null) onChange(n); } }} />
-          {spec.nullable && value != null && !readonly ? <button type="button" className="btn text sm" onClick={() => onChange(null)}>{t('ui.picker.clear')}</button> : null}
-        </div>,
-      );
+      return wrap(<ColorPicker id={id} value={value} onChange={onChange} nullable={spec.nullable} disabled={readonly} invalid={invalid} label={label} />);
 
     case 'strings':
       return wrap(<StringsInput id={id} value={value} onChange={onChange} spec={spec} describedBy={describedBy} invalid={invalid} />);

@@ -1,28 +1,21 @@
 import { useI18n } from '../i18n/index.jsx';
-import Icon from './Icon.jsx';
 
 const hex = (n) => (Number.isInteger(n) ? `#${n.toString(16).padStart(6, '0')}` : '#5865f2');
 
+/** Gambar dibuat dari renderer asli bot (scripts/streakPreviewImages.js) dengan user a dan user b. */
 function StreakCard({ theme, fire, avatar }) {
-  const { t } = useI18n();
-  const name = (v) => (t.has(`f.streak.card_default.theme.${v}`) ? t(`f.streak.card_default.theme.${v}`) : v);
+  const { t, lang } = useI18n();
+  const mode = fire === 'rainbow' ? 'rainbow' : 'tiktok';
+  const th = ['simple', 'gradient', 'cyberpunk', 'pixel'].includes(theme) ? theme : 'simple';
+  const name = t.has(`f.streak.card_default.theme.${th}`) ? t(`f.streak.card_default.theme.${th}`) : th;
+  const flame = t(`f.streak.card_default.fire_mode.${mode}`);
   return (
     <>
-      <div className={`sc-card sc-${theme || 'simple'}`} data-fire={fire || 'tiktok'} role="img" aria-label={`${t('ui.preview.streak.label')}: ${name(theme)}`}>
-        <svg className="sc-defs" width="0" height="0" aria-hidden="true" focusable="false">
-          <defs><linearGradient id="sc-rainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff5f6d" /><stop offset=".35" stopColor="#ffc371" /><stop offset=".65" stopColor="#5be7a9" /><stop offset="1" stopColor="#5b8cff" /></linearGradient></defs>
-        </svg>
-        <div className="sc-top">
-          {avatar ? <span className="sc-avatar" aria-hidden="true" /> : null}
-          <span className="sc-pair">{t('ui.preview.streak.pair')}</span>
-        </div>
-        <div className="sc-main">
-          <span className="sc-flame" aria-hidden="true"><Icon name="flame" size={44} /></span>
-          <span className="sc-count">12</span>
-          <span className="sc-unit">{t('ui.preview.streak.days')}</span>
-        </div>
-        <span className="sc-theme">{name(theme)}</span>
-      </div>
+      <img
+        className="sc-img" width="1232" height="406" decoding="async"
+        src={`/streak-preview/${th}-${mode}-${avatar ? 'avatar' : 'noavatar'}-${lang === 'en' ? 'en' : 'id'}.webp`}
+        alt={t('ui.preview.streak.alt', { theme: name, mode: flame })}
+      />
       <p className="help">{t('ui.preview.streak.sample')}</p>
     </>
   );
@@ -50,8 +43,10 @@ function MessagePreview({ type, text, embed }) {
 export default function ModulePreview({ moduleId, group, draft }) {
   const { t } = useI18n();
   let body = null;
+  let note = true;
   if (moduleId === 'streak' && group === 'card') {
     body = <StreakCard theme={draft['card_default.theme']} fire={draft['card_default.fire_mode']} avatar={draft['card_default.avatar']} />;
+    note = false;
   } else if (moduleId === 'welcome' && group === 'message' && draft.message_type !== 'v2') {
     body = (
       <MessagePreview
@@ -75,7 +70,7 @@ export default function ModulePreview({ moduleId, group, draft }) {
     <section className="panel preview-panel" aria-label={t('ui.preview.title')}>
       <h3 className="section-title">{t('ui.preview.title')}</h3>
       {body}
-      <p className="help">{t('ui.preview.note')}</p>
+      {note ? <p className="help">{t('ui.preview.note')}</p> : null}
     </section>
   );
 }

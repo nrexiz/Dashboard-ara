@@ -127,7 +127,6 @@ export default {
     logging: { name: 'Logs', desc: 'Server activity records in a log channel.' },
     verification: { name: 'Verification', desc: 'A verify button for new members.' },
     ticket: { name: 'Tickets', desc: 'Help ticket panel and transcripts.' },
-    messaging: { name: 'Embeds and messages', desc: 'Send and edit embed messages with the builder.' },
     sticky: { name: 'Sticky message', desc: 'A message that stays at the bottom of a channel.' },
     reactionRoles: { name: 'Reaction roles', desc: 'Pick roles with buttons or reactions.' },
     autoresponder: { name: 'Autoresponder', desc: 'Automatic replies to certain words.' },
@@ -318,10 +317,11 @@ export default {
     },
     beta: { badge: 'Beta', lockedTitle: 'This module is on the beta list', lockedBody: 'This server has no active beta key, so changes are not saved. Settings are view only.', activeTitle: 'Beta module', activeBody: 'This server has an active beta key, so changes are saved.', open: 'Open the Beta page' },
     crumb: { aria: 'Page path', modules: 'Modules', command: 'Command' },
+    color: { title: 'Pick a color', grid: 'Palette', spectrum: 'Spectrum', sliders: 'Sliders', hue: 'Hue', red: 'Red', green: 'Green', blue: 'Blue', hex: 'Hex code', presets: 'Quick colors', done: 'Done', none: 'No color', area: 'Saturation and brightness', areaValue: 'Saturation {s}%, brightness {v}%', invalid: 'Use the #RRGGBB format, for example #5865F2.' },
     info: { title: 'Module info', status: 'Status', commandLabel: 'Command in Discord', docs: 'View in docs' },
     preview: {
       title: 'Preview', note: 'Approximate look. The bot draws or sends the final result.', empty: 'There is no message content to preview yet.', vars: 'Variables such as {user.name} are replaced when the message is sent.',
-      streak: { sample: 'Sample card layout. The numbers here are not server data.', label: 'Streak', days: 'days', pair: 'You and a friend', avatar: 'Avatar' },
+      streak: { sample: 'Sample card with user a and user b. The flame color follows the day count (TikTok) or is random (Rainbow).', alt: 'Streak card, {theme} theme, {mode} flame style' },
     },
     v2: {
       title: 'V2 components', count: '{n} of {max} components', add: 'Add block', kind: { text: 'Text', media: 'Image', separator: 'Separator', container: 'Container', row: 'Link buttons', locked: 'Buttons or menus' },
