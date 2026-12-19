@@ -4,16 +4,67 @@ import Switch from './Switch.jsx';
 import V2Preview from './V2Preview.jsx';
 
 const KIND_BY_TYPE = { 10: 'text', 12: 'media', 14: 'separator', 17: 'container' };
-const kindOf = (n) => KIND_BY_TYPE[n?.type] || 'locked';
+const isLinkRow = (n) => n?.type === 1 && Array.isArray(n.components) && n.components.length > 0 && n.components.every((b) => b?.type === 2 && b.style === 5);
+const kindOf = (n) => (isLinkRow(n) ? 'row' : KIND_BY_TYPE[n?.type] || 'locked');
 const BLANK = {
   text: () => ({ type: 10, content: '' }),
   media: () => ({ type: 12, items: [{ media: { url: '' } }] }),
   separator: () => ({ type: 14, divider: true, spacing: 1 }),
   container: () => ({ type: 17, components: [] }),
+  row: () => ({ type: 1, components: [{ type: 2, style: 5, label: '', url: '' }] }),
 };
-const countNodes = (list) => list.reduce((n, c) => n + 1 + (c?.type === 17 ? countNodes(c.components || []) : 0), 0);
+const countNodes = (list) => list.reduce((n, c) => n + 1 + (c?.type === 17 || c?.type === 1 ? countNodes(c.components || []) : 0), 0);
 const toHex = (n) => `#${Number(n ?? 0).toString(16).padStart(6, '0')}`;
 const move = (list, i, d) => { const j = i + d; if (j < 0 || j >= list.length) return list; const c = list.slice(); [c[i], c[j]] = [c[j], c[i]]; return c; };
+
+/** Edit terbatas untuk komponen interaktif tersimpan: label, gaya, status tombol, dan teks Section. */
+function Interactive({ node, onChange, disabled, uid }) {
+  const { t } = useI18n();
+  if (node.type === 1 || node.type === 9) {
+    const kids = (node.components || []).map((c, i) => (
+      <Interactive key={i} node={c} uid={`${uid}-${i}`} disabled={disabled} onChange={(next) => onChange({ ...node, components: node.components.map((x, j) => (j === i ? next : x)) })} />
+    ));
+    return (
+      <>
+        {kids}
+        {node.accessory ? <Interactive node={node.accessory} uid={`${uid}-a`} disabled={disabled} onChange={(next) => onChange({ ...node, accessory: next })} /> : null}
+      </>
+    );
+  }
+  if (node.type === 10) {
+    return (
+      <div className="field">
+        <label htmlFor={`${uid}-x`}>{t('ui.v2.sectionText')}</label>
+        <textarea id={`${uid}-x`} className="input textarea" rows={3} maxLength={4000} value={node.content || ''} disabled={disabled} onChange={(e) => onChange({ ...node, content: e.target.value })} />
+      </div>
+    );
+  }
+  if (node.type === 2) {
+    const recolor = [1, 2, 3, 4].includes(node.style);
+    return (
+      <div className="v2e-item">
+        <div className="field">
+          <label htmlFor={`${uid}-l`}>{t('ui.v2.btnLabel')}</label>
+          <input id={`${uid}-l`} className="input" type="text" maxLength={80} value={node.label || ''} disabled={disabled} onChange={(e) => onChange({ ...node, label: e.target.value })} />
+        </div>
+        {recolor ? (
+          <div className="field">
+            <label htmlFor={`${uid}-s`}>{t('ui.v2.btnStyle')}</label>
+            <select id={`${uid}-s`} className="input" value={node.style} disabled={disabled} onChange={(e) => onChange({ ...node, style: Number(e.target.value) })}>
+              {[1, 2, 3, 4].map((s) => <option key={s} value={s}>{t(`ui.v2.style.${s}`)}</option>)}
+            </select>
+          </div>
+        ) : null}
+        <div className="switch-row">
+          <label htmlFor={`${uid}-d`} className="label">{t('ui.v2.btnDisabled')}</label>
+          <Switch id={`${uid}-d`} checked={node.disabled === true} disabled={disabled} onChange={(v) => onChange({ ...node, disabled: v })} />
+        </div>
+      </div>
+    );
+  }
+  if (node.type === 3) return <p className="help">{t('ui.v2.menuLocked')}</p>;
+  return <p className="help">{t('ui.v2.thumbLocked')}</p>;
+}
 
 function Block({ node, index, count, nested, allow, disabled, atLimit, onChange, onMove, onRemove, uid }) {
   const { t } = useI18n();
@@ -89,10 +140,32 @@ function Block({ node, index, count, nested, allow, disabled, atLimit, onChange,
         </div>
       );
     }
+    if (kind === 'row') {
+      const buttons = node.components || [];
+      const setBtn = (i, patch) => onChange({ ...node, components: buttons.map((b, j) => (j === i ? { ...b, ...patch } : b)) });
+      return (
+        <div className="v2e-media">
+          {buttons.map((b, i) => (
+            <div className="v2e-item" key={i}>
+              <div className="field">
+                <label htmlFor={`${id}-bl${i}`}>{t('ui.v2.btnLabel')}</label>
+                <input id={`${id}-bl${i}`} className="input" type="text" maxLength={80} value={b.label || ''} disabled={disabled} onChange={(e) => setBtn(i, { label: e.target.value })} />
+              </div>
+              <div className="field">
+                <label htmlFor={`${id}-bu${i}`}>{t('ui.v2.btnUrl')}</label>
+                <input id={`${id}-bu${i}`} className="input" type="url" placeholder="https://" value={b.url || ''} disabled={disabled} onChange={(e) => setBtn(i, { url: e.target.value })} />
+              </div>
+              {buttons.length > 1 ? <button type="button" className="btn text sm danger-text" disabled={disabled} onClick={() => onChange({ ...node, components: buttons.filter((_, j) => j !== i) })}>{t('ui.v2.removeButton')}</button> : null}
+            </div>
+          ))}
+          <button type="button" className="btn tonal sm" disabled={disabled || buttons.length >= 5 || atLimit} onClick={() => onChange({ ...node, components: [...buttons, { type: 2, style: 5, label: '', url: '' }] })}><Icon name="plus" size={18} /> {t('ui.v2.addButton')}</button>
+        </div>
+      );
+    }
     return (
       <div className="v2e-locked">
-        <p>{t('ui.v2.lockedBody')}</p>
-        <p className="help">{t('ui.v2.lockedItems', { n: countNodes([node]) - 1 || 1 })}</p>
+        <p className="help">{t('ui.v2.lockedBody')}</p>
+        <Interactive node={node} onChange={onChange} disabled={disabled} uid={id} />
       </div>
     );
   })();

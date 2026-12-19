@@ -26,6 +26,7 @@ const F = {
     text: { l: ['Teks alasan', 'Reason text'], h: ['Teks ini masuk ke pesan hukuman dan audit log. Maksimal 512 karakter.', 'This text goes into the punishment message and the audit log. Up to 512 characters.'] },
   },
   v2: {
+    channel_id: { l: ['Channel tujuan', 'Target channel'], h: ['Pesan dikirim ke channel ini. Tidak bisa dipindah setelah terkirim.', 'The message is sent to this channel. It cannot be moved after sending.'] },
     label: { l: ['Label', 'Label'], h: ['Nama untuk mengenali pesan ini di daftar.', 'A name to recognise this message in the list.'] },
     components: { l: ['Isi pesan', 'Message content'] },
   },
@@ -164,6 +165,13 @@ const F = {
   boost: {
     'boost_message.type': { l: ['Jenis pesan boost', 'Boost message type'], v: { text: ['Teks', 'Text'], embed: ['Embed', 'Embed'], v2: ['Components V2', 'Components V2'] } },
     'boost_message.v2_components': { l: ['Isi pesan Components V2', 'Components V2 message content'] },
+    'boost_message.text': { l: ['Isi pesan', 'Message text'], h: ['Mendukung variabel seperti {user} dan {server}.', 'Supports variables such as {user} and {server}.'] },
+    'boost_message.embed.title': { l: ['Judul embed', 'Embed title'] },
+    'boost_message.embed.description': { l: ['Deskripsi embed', 'Embed description'] },
+    'boost_message.embed.color': { l: ['Warna embed', 'Embed color'] },
+    'boost_message.embed.footer': { l: ['Footer embed', 'Embed footer'] },
+    'boost_message.embed.thumbnail': { l: ['Thumbnail embed', 'Embed thumbnail'], h: ['Link gambar https.', 'An https image link.'] },
+    'boost_message.embed.image': { l: ['Gambar embed', 'Embed image'], h: ['Link gambar https.', 'An https image link.'] },
     boost_roles: { l: ['Role booster', 'Booster roles'] },
     boost_channels: { l: ['Channel boost', 'Boost channels'] },
     auto_delete: { l: ['Hapus custom role saat boost berhenti', 'Delete custom role when boost ends'] },

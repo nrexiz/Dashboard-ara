@@ -59,6 +59,16 @@ export default function ModulePreview({ moduleId, group, draft }) {
         embed={{ title: draft['embed.title'], description: draft['embed.description'], color: draft['embed.color'], footer: draft['embed.footer'], image: draft['embed.image'] }}
       />
     );
+  } else if (moduleId === 'boost' && group === 'message' && draft['boost_message.type'] !== 'v2') {
+    body = (
+      <MessagePreview
+        type={draft['boost_message.type']} text={draft['boost_message.text']}
+        embed={{
+          title: draft['boost_message.embed.title'], description: draft['boost_message.embed.description'], color: draft['boost_message.embed.color'],
+          footer: draft['boost_message.embed.footer'], image: draft['boost_message.embed.image'],
+        }}
+      />
+    );
   }
   if (!body) return null;
   return (
