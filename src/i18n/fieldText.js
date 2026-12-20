@@ -21,6 +21,30 @@ const F = {
     duration_s: { l: ['Durasi (detik)', 'Duration (seconds)'], h: ['Wajib untuk mute, ban sementara, dan role sementara. Mute lewat timeout maksimal 28 hari (2419200 detik).', 'Required for mute, temporary ban and temporary role. A timeout mute is limited to 28 days (2419200 seconds).'] },
     role_id: { l: ['Role', 'Role'], h: ['Wajib untuk role sementara dan beri role.', 'Required for temporary role and give role.'] },
   },
+  rrpanels: {
+    channel_id: { l: ['Channel', 'Channel'], h: ['Channel tempat panel terkirim. Tidak bisa dipindah.', 'The channel the panel was sent to. It cannot be moved.'] },
+    panel_type: { l: ['Jenis panel', 'Panel type'], h: ['Tidak bisa diganti setelah panel terkirim.', 'It cannot be changed after the panel is sent.'], v: { button: ['Tombol', 'Buttons'], select: ['Menu pilihan', 'Select menu'], reaction: ['Reaction', 'Reactions'] } },
+    logic: {
+      l: ['Perilaku role', 'Role behavior'],
+      h: ['Normal: tambah atau lepas. Bind: role hanya bisa ditambah. Reversed: pakai reaction untuk melepas. Single: satu role dari panel. Random: bot memilih satu. Tidak semua perilaku cocok untuk semua jenis panel.', 'Normal: add or remove. Bind: roles can only be added. Reversed: a reaction removes the role. Single: one role from the panel. Random: the bot picks one. Not every behavior fits every panel type.'],
+      v: { normal: ['Normal', 'Normal'], bind: ['Bind', 'Bind'], reversed: ['Reversed', 'Reversed'], single: ['Single', 'Single'], random: ['Random', 'Random'] },
+    },
+    items: { l: ['Item panel', 'Panel items'], h: ['Tombol maksimal 5, menu pilihan 25, reaction 20. Pesan di Discord ikut di-render ulang saat disimpan.', 'Up to 5 buttons, 25 menu options, 20 reactions. The Discord message is re-rendered when you save.'] },
+    'items.emoji': { l: ['Emoji', 'Emoji'], h: ['Wajib untuk reaction. Emoji biasa atau custom, misalnya <:nama:id>.', 'Required for reactions. A standard or custom emoji such as <:name:id>.'] },
+    'items.role_id': { l: ['Role', 'Role'] },
+  },
+  rrentries: {
+    message_id: { l: ['ID pesan', 'Message ID'], h: ['Tidak bisa diubah. Buat entri baru lewat /rr add bila perlu.', 'It cannot be changed. Create a new entry with /rr add if needed.'] },
+    channel_id: { l: ['ID channel', 'Channel ID'] },
+    emoji: { l: ['Emoji', 'Emoji'], h: ['Tidak bisa diubah setelah dibuat.', 'It cannot be changed after creation.'] },
+    role_id: { l: ['Role', 'Role'] },
+    entry_type: { l: ['Perilaku', 'Behavior'], v: { normal: ['Normal', 'Normal'], bind: ['Bind', 'Bind'], reversed: ['Reversed', 'Reversed'] } },
+  },
+  temproles: {
+    user_id: { l: ['ID user', 'User ID'], h: ['Tidak bisa diubah.', 'It cannot be changed.'] },
+    role_id: { l: ['Role', 'Role'] },
+    expires_in_s: { l: ['Sisa waktu (detik dari sekarang)', 'Time left (seconds from now)'], h: ['Mengatur ulang kapan role dicabut. Minimal 60 detik. Contoh: 86400 untuk 1 hari.', 'Resets when the role is removed. At least 60 seconds. Example: 86400 for 1 day.'] },
+  },
   reasons: {
     key: { l: ['Key', 'Key'], h: ['Kata yang diketik saat memberi hukuman. Maksimal 50 karakter, tidak membedakan huruf besar atau kecil.', 'The word typed when giving a punishment. Up to 50 characters, case insensitive.'] },
     text: { l: ['Teks alasan', 'Reason text'], h: ['Teks ini masuk ke pesan hukuman dan audit log. Maksimal 512 karakter.', 'This text goes into the punishment message and the audit log. Up to 512 characters.'] },

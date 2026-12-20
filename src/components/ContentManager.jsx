@@ -11,7 +11,8 @@ import Icon from './Icon.jsx';
 const hex = (n) => (Number.isInteger(n) ? `#${n.toString(16).padStart(6, '0')}` : '#5865f2');
 const typeKeyOf = (cid) => (cid === 'sticky' ? 'mode' : 'response_type');
 const MESSAGE_COLLECTIONS = new Set(['autoresponder', 'sticky']);
-const NOTE = { autoresponder: 'arNote', sticky: 'stickyNote', warnpunish: 'warnpunishNote', reasons: 'reasonsNote', v2: 'v2Note' };
+const NOTE = { autoresponder: 'arNote', sticky: 'stickyNote', warnpunish: 'warnpunishNote', reasons: 'reasonsNote', v2: 'v2Note', rrpanels: 'rrpanelsNote', rrentries: 'rrentriesNote', temproles: 'temprolesNote' };
+const DELETE_NOTE = { v2: 'deleteV2Note', rrpanels: 'deleteRrNote', rrentries: 'deleteEntryNote', temproles: 'deleteTempNote' };
 const TIMED = ['mute', 'tempban', 'temprole'];
 const ROLED = ['temprole', 'role'];
 
@@ -55,6 +56,9 @@ function useFormatters() {
     if (cid === 'warnpunish') return t('ui.content.rule', { n: it.warn_count, action: actionName(it.action) });
     if (cid === 'reasons') return it.key;
     if (cid === 'v2') return it.label || t('ui.content.noLabel');
+    if (cid === 'rrpanels') return t('ui.content.panelTitle', { type: t(`f.rrpanels.panel_type.${it.panel_type}`), name: channelName(it.channel_id) });
+    if (cid === 'rrentries') return t('ui.content.entryTitle', { emoji: it.emoji, role: roleName(it.role_id) });
+    if (cid === 'temproles') return it.user_name || it.user_id || t('ui.content.unknownUser');
     return it.trigger;
   };
   const sub = (cid, it) => {
@@ -65,6 +69,9 @@ function useFormatters() {
       return bits.join(', ');
     }
     if (cid === 'reasons') return it.text || '';
+    if (cid === 'rrpanels') return t('ui.content.panelSub', { n: (it.items || []).length, roles: (it.items || []).map((i) => `${i.emoji ? `${i.emoji} ` : ''}${roleName(i.role_id)}`).join(', ') });
+    if (cid === 'rrentries') return t('ui.content.entrySub', { id: it.message_id, name: channelName(it.channel_id) });
+    if (cid === 'temproles') return t('ui.content.tempSub', { role: roleName(it.role_id), time: duration(it.expires_in_s) });
     if (cid === 'v2') {
       const firstText = (it.components || []).flatMap((c) => (c.type === 17 ? c.components || [] : [c])).find((c) => c.type === 10);
       const where = it.channel_id ? t('ui.content.inChannel', { name: channelName(it.channel_id) }) : '';
@@ -110,7 +117,7 @@ const Row = memo(function Row({ cid, def, item, fmt, locked, onEdit, onAskDelete
       </div>
       {asking ? (
         <div className="actions dc-actions" role="group" aria-label={t('ui.content.deleteAsk')}>
-          <span className="help" style={{ margin: 0 }}>{t('ui.content.deleteAsk')}{cid === 'v2' ? ` ${t('ui.content.deleteV2Note')}` : ''}</span>
+          <span className="help" style={{ margin: 0 }}>{t('ui.content.deleteAsk')}{DELETE_NOTE[cid] ? ` ${t(`ui.content.${DELETE_NOTE[cid]}`)}` : ''}</span>
           <button type="button" className="btn danger sm" disabled={busy} onClick={onConfirm}>{t('ui.content.deleteYes')}</button>
           <button type="button" className="btn outline sm" disabled={busy} onClick={onCancel}>{t('ui.content.cancel')}</button>
         </div>
