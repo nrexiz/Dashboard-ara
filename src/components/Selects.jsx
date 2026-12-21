@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import Picker from './Picker.jsx';
+import { dangerLabel } from './roleDanger.js';
 
 const GLYPH = { text: '#', announcement: '!', voice: '♪', stage: '♪', forum: '#', category: '' };
 
@@ -58,7 +59,8 @@ export function RoleSelect({ resources, spec, value, onChange, id, describedBy, 
   const { t } = useI18n();
   const options = useMemo(() => [...resources.roles].sort((a, b) => b.position - a.position).map((r) => {
     const locked = !!spec.assignable && !r.assignable;
-    return { id: r.id, label: r.name, disabled: locked, hint: locked ? t('ui.picker.locked') : null, lead: colorDot(r.color) };
+    const hint = [locked ? t('ui.picker.locked') : null, dangerLabel(r, t)].filter(Boolean).join(' · ') || null;
+    return { id: r.id, label: r.name, disabled: locked, hint, lead: colorDot(r.color) };
   }), [t, resources.roles, spec.assignable]);
   return (
     <Picker

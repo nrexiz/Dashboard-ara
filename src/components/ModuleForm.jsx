@@ -18,6 +18,9 @@ export default function ModuleForm({ module: m, onSaved, name, showToggle = true
   const { t } = useI18n();
   const { guildId, overview } = useGuild();
   const toast = useToast();
+  const reason = overview?.access?.reason;
+  const isOwner = reason === 'owner';
+  const isAdmin = isOwner || reason === 'admin';
   const [draft, setDraft] = useState(m.values || {});
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
@@ -26,6 +29,14 @@ export default function ModuleForm({ module: m, onSaved, name, showToggle = true
   const [auto, setAuto] = useState('idle');
   const [seconds, setSeconds] = useState(AUTOSAVE_MS / 1000);
   const [run, setRun] = useState(0);
+  /** General: mode Server Owner hanya untuk owner sungguhan; daftar izin berbahaya untuk owner atau Administrator. */
+  const fieldLocked = (spec) => {
+    if (m.id !== 'general') return false;
+    if (spec.key === 'setup_perm_owner') return !isOwner;
+    if (spec.key.startsWith('setup_perm_')) return !isOwner && !!(m.values?.setup_perm_owner || draft.setup_perm_owner);
+    if (spec.key === 'dangerous_perms') return !isAdmin;
+    return false;
+  };
   const timer = useRef(null);
   const ticker = useRef(null);
   const pending = useRef(false);
@@ -163,7 +174,7 @@ export default function ModuleForm({ module: m, onSaved, name, showToggle = true
           return (
             <div key={spec.key}>
               {head ? <h3 className="section-title">{t.has(`s.${m.id}.${head}`) ? t(`s.${m.id}.${head}`) : head}</h3> : null}
-              <FormField mod={m.id} spec={spec} value={draft[spec.key]} resources={overview.resources} errors={errors} readOnlyAll={locked} onChange={(v) => setDraft((d) => ({ ...d, [spec.key]: v }))} />
+              <FormField mod={m.id} spec={spec} value={draft[spec.key]} resources={overview.resources} errors={errors} readOnlyAll={locked || fieldLocked(spec)} onChange={(v) => setDraft((d) => ({ ...d, [spec.key]: v }))} />
             </div>
           );
         })}

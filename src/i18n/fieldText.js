@@ -79,6 +79,16 @@ const F = {
     embed_thumbnail: { l: ['Thumbnail embed (link https)', 'Embed thumbnail (https link)'] },
   },
   general: {
+    language: { l: ['Bahasa bot', 'Bot language'], h: ['Bahasa balasan bot di server ini.', 'The language the bot replies in on this server.'], v: { en: ['English', 'English'], id: ['Bahasa Indonesia', 'Bahasa Indonesia'] } },
+    mod_perm_use_admin: { l: ['Administrator', 'Administrator'], h: ['Member dengan izin Administrator boleh memakai command moderasi.', 'Members with the Administrator permission can use moderation commands.'] },
+    mod_perm_use_role: { l: ['Mod Role', 'Mod Role'], h: ['Member dengan salah satu mod role di bawah boleh memakai command moderasi.', 'Members with one of the mod roles below can use moderation commands.'] },
+    mod_perm_use_discord: { l: ['Membership Permissions', 'Membership Permissions'], h: ['Izin bawaan Discord (misalnya Ban Members untuk /ban) ikut dihitung. Minimal satu opsi harus aktif.', 'Built-in Discord permissions (for example Ban Members for /ban) also count. At least one option must stay on.'] },
+    mod_roles: { l: ['Mod role', 'Mod roles'], h: ['Maksimal 5 role. Dipakai oleh Moderation Permission dan Setup Permission bila opsi Mod Role aktif.', 'Up to 5 roles. Used by Moderation Permission and Setup Permission when the Mod Role option is on.'] },
+    setup_perm_use_admin: { l: ['Administrator', 'Administrator'], h: ['Member dengan izin Administrator boleh membuka /setup. Di dashboard, Administrator dan owner server selalu bisa masuk.', 'Members with the Administrator permission can open /setup. On the dashboard, Administrators and the server owner can always get in.'] },
+    setup_perm_use_role: { l: ['Mod Role', 'Mod Role'], h: ['Member dengan salah satu mod role boleh membuka /setup dan dashboard.', 'Members with one of the mod roles can open /setup and the dashboard.'] },
+    setup_perm_owner: { l: ['Hanya Server Owner', 'Server Owner only'], h: ['Mode eksklusif: /setup hanya untuk owner. Hanya owner server yang bisa menyalakan atau mematikannya. Administrator tetap bisa membuka dashboard.', 'Exclusive mode: /setup is for the owner only. Only the server owner can turn it on or off. Administrators can still open the dashboard.'] },
+    ignored_roles: { l: ['Role yang diabaikan', 'Ignored roles'], h: ['Member dengan role ini dilewati automod.', 'Members with these roles are skipped by automod.'] },
+    dangerous_perms: { l: ['Izin berbahaya', 'Dangerous permissions'], h: ['Role dengan izin ini tidak bisa dipasang di tombol atau menu role, karena siapa pun yang menekan otomatis mendapat role-nya. Hanya owner dan Administrator yang bisa mengubah daftar ini.', 'Roles with these permissions cannot be used on role buttons or menus, because anyone who presses them gets the role. Only the owner and Administrators can change this list.'], v: { Administrator: ['Administrator', 'Administrator'], ManageGuild: ['Kelola Server', 'Manage Server'], ManageRoles: ['Kelola Role', 'Manage Roles'], ManageChannels: ['Kelola Channel', 'Manage Channels'], ManageWebhooks: ['Kelola Webhook', 'Manage Webhooks'], BanMembers: ['Ban Anggota', 'Ban Members'], KickMembers: ['Kick Anggota', 'Kick Members'], ModerateMembers: ['Timeout Anggota', 'Timeout Members'], ManageMessages: ['Kelola Pesan', 'Manage Messages'], MentionEveryone: ['Mention Everyone', 'Mention Everyone'], ManageNicknames: ['Kelola Nickname', 'Manage Nicknames'], ManageThreads: ['Kelola Thread', 'Manage Threads'], ManageGuildExpressions: ['Kelola Ekspresi', 'Manage Expressions'], ManageEvents: ['Kelola Event', 'Manage Events'], ViewAuditLog: ['Lihat Audit Log', 'View Audit Log'], MoveMembers: ['Pindahkan Anggota', 'Move Members'], MuteMembers: ['Mute Anggota', 'Mute Members'], DeafenMembers: ['Deafen Anggota', 'Deafen Members'] } },
     mute_type: { l: ['Cara mute', 'Mute method'], h: ['Role mute, timeout Discord, atau keduanya.', 'Mute role, Discord timeout, or both.'], v: { role: ['Role mute', 'Mute role'], timeout: ['Timeout Discord', 'Discord timeout'], both: ['Keduanya', 'Both'] } },
     mute_role: { l: ['Role mute', 'Mute role'], h: ['Dipakai bila cara mute memakai role.', 'Used when the mute method includes a role.'] },
     ban_purge_days: { l: ['Hapus pesan saat ban (hari)', 'Delete messages on ban (days)'], h: ['0 sampai 7 hari.', '0 to 7 days.'] },
@@ -327,7 +337,7 @@ const GROUPS = {
 };
 
 const SECTIONS = {
-  general: { mute: ['Mute', 'Mute'], ban: ['Ban', 'Ban'] },
+  general: { language: ['Bahasa', 'Language'], modperm: ['Moderation Permission', 'Moderation Permission'], setupperm: ['Setup Permission', 'Setup Permission'], ignore: ['Automod', 'Automod'], mute: ['Mute', 'Mute'], ban: ['Ban', 'Ban'], dangerous: ['Role aman', 'Role safety'] },
   leveling: { message: ['Dari pesan', 'From messages'], formula: ['Rumus level', 'Level formula'], voice: ['Dari voice', 'From voice'], boost: ['Bonus', 'Bonus'] },
   automod: { durations: ['Durasi bawaan', 'Default durations'], report: ['Laporan', 'Reports'] },
   streak: { shield: ['Shield', 'Shield'], recovery: ['Pemulihan', 'Recovery'] },
