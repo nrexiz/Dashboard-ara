@@ -8,7 +8,7 @@ import V2Preview from './V2Preview.jsx';
 
 const KIND_BY_TYPE = { 10: 'text', 12: 'media', 14: 'separator', 17: 'container' };
 const RESPONSE_ALLOW = ['text', 'media', 'separator', 'container', 'row'];
-const BUILD_KINDS = ['msgrow', 'rolerow', 'select', 'roleselect'];
+const BUILD_KINDS = ['msgrow', 'rolerow', 'select', 'roleselect', 'section'];
 
 /** Konteks editor: apakah komponen interaktif boleh dibuat, daftar role, dan peta respons dari field saudara. */
 const V2Ctx = createContext({ build: false, roles: [], btnResp: {}, selResp: {}, setResp: () => {} });
@@ -22,13 +22,15 @@ const selVariant = (n) => {
   return cid.startsWith('v2_strselect_') ? 'str' : cid.startsWith('v2_togglerole_') ? 'toggle' : null;
 };
 const isButtonRow = (n) => n?.type === 1 && Array.isArray(n.components) && n.components.length > 0 && n.components.every((b) => b?.type === 2);
-const kindOf = (n) => (isButtonRow(n) ? 'row' : selVariant(n) ? 'select' : KIND_BY_TYPE[n?.type] || 'locked');
+const isSection = (n) => n?.type === 9 && (n.accessory?.type === 2 || n.accessory?.type === 11);
+const kindOf = (n) => (isSection(n) ? 'section' : isButtonRow(n) ? 'row' : selVariant(n) ? 'select' : KIND_BY_TYPE[n?.type] || 'locked');
 const usableRole = (r) => r.assignable && !r.dangerous && !r.managed;
 const BLANK = {
   text: () => ({ type: 10, content: '' }),
   media: () => ({ type: 12, items: [{ media: { url: '' } }] }),
   separator: () => ({ type: 14, divider: true, spacing: 1 }),
   container: () => ({ type: 17, components: [] }),
+  section: () => ({ type: 9, components: [{ type: 10, content: '' }], accessory: { type: 2, style: 5, label: '', url: '' } }),
   row: () => ({ type: 1, components: [{ type: 2, style: 5, label: '', url: '' }] }),
   msgrow: () => ({ type: 1, components: [newMessageButton()] }),
   rolerow: (roles) => ({ type: 1, components: [newRoleButton(roles[0]?.id)] }),
@@ -258,6 +260,41 @@ function SelectEditor({ node, onChange, disabled, id }) {
   );
 }
 
+function SectionEditor({ node, onChange, disabled, id }) {
+  const { t } = useI18n();
+  const ctx = useContext(V2Ctx);
+  const texts = node.components || [];
+  const a = node.accessory;
+  const variant = a.type === 11 ? 'thumb' : btnVariant(a);
+  const roles = ctx.roles.filter(usableRole);
+  const make = { link: () => ({ type: 2, style: 5, label: '', url: '' }), message: newMessageButton, role: () => newRoleButton(roles[0]?.id), thumb: () => ({ type: 11, media: { url: '' } }) };
+  return (
+    <div className="v2e-media">
+      {texts.map((c, i) => (
+        <Field key={i} id={`${id}-st${i}`} label={t('ui.v2.sectionText')}>
+          <textarea id={`${id}-st${i}`} className="input textarea" rows={3} maxLength={4000} value={c.content || ''} disabled={disabled} onChange={(e) => onChange({ ...node, components: texts.map((x, j) => (j === i ? { ...x, content: e.target.value } : x)) })} />
+        </Field>
+      ))}
+      <div className="v2e-add">
+        <button type="button" className="btn tonal sm" disabled={disabled || texts.length >= 3} onClick={() => onChange({ ...node, components: [...texts, { type: 10, content: '' }] })}><Icon name="plus" size={18} /> {t('ui.v2.kind.text')}</button>
+        {texts.length > 1 ? <button type="button" className="btn text sm danger-text" disabled={disabled} onClick={() => onChange({ ...node, components: texts.slice(0, -1) })}>{t('ui.v2.removeText')}</button> : null}
+      </div>
+      {ctx.build ? (
+        <Field id={`${id}-sa`} label={t('ui.v2.accessory')}>
+          <select id={`${id}-sa`} className="input" value={variant} disabled={disabled} onChange={(e) => onChange({ ...node, accessory: make[e.target.value]() })}>
+            {['link', 'message', 'role', 'thumb', ...(variant === 'other' ? ['other'] : [])].map((v) => <option key={v} value={v} disabled={v === 'role' && !roles.length}>{t(v === 'thumb' ? 'ui.v2.thumb' : `ui.v2.btnKind.${v}`)}</option>)}
+          </select>
+        </Field>
+      ) : null}
+      {a.type === 11 ? (
+        <Field id={`${id}-su`} label={t('ui.v2.url')}>
+          <input id={`${id}-su`} className="input" type="url" placeholder="https://" value={a.media?.url || ''} disabled={disabled} onChange={(e) => onChange({ ...node, accessory: { ...a, media: { url: e.target.value } } })} />
+        </Field>
+      ) : <ButtonItem b={a} uid={`${id}-sb`} disabled={disabled} onChange={(next) => onChange({ ...node, accessory: next })} />}
+    </div>
+  );
+}
+
 function Block({ node, index, count, nested, allow, disabled, atLimit, onChange, onMove, onRemove, uid }) {
   const { t } = useI18n();
   const kind = kindOf(node);
@@ -331,6 +368,7 @@ function Block({ node, index, count, nested, allow, disabled, atLimit, onChange,
         </div>
       );
     }
+    if (kind === 'section') return <SectionEditor node={node} onChange={onChange} disabled={disabled} id={id} />;
     if (kind === 'row') return <RowEditor node={node} onChange={onChange} disabled={disabled} atLimit={atLimit} id={id} />;
     if (kind === 'select') return <SelectEditor node={node} onChange={onChange} disabled={disabled} id={id} />;
     return (
@@ -345,7 +383,7 @@ function Block({ node, index, count, nested, allow, disabled, atLimit, onChange,
   return (
     <li className={`v2e-block ${kind}`}>
       <div className="v2e-head">
-        <strong>{t('ui.v2.block', { n: index + 1 })}: {t(kind === 'select' ? `ui.v2.kindNew.${selVariant(node) === 'toggle' ? 'roleselect' : 'select'}` : `ui.v2.kind.${kind}`)}</strong>
+        <strong>{t('ui.v2.block', { n: index + 1 })}: {t(kind === 'select' ? `ui.v2.kindNew.${selVariant(node) === 'toggle' ? 'roleselect' : 'select'}` : kind === 'section' ? 'ui.v2.kindNew.section' : `ui.v2.kind.${kind}`)}</strong>
         <span className="v2e-tools">
           <button type="button" className="btn text sm icon" disabled={disabled || index === 0} onClick={() => onMove(-1)} aria-label={`${t('ui.v2.moveUp')} (${index + 1})`}><Icon name="up" size={18} /></button>
           <button type="button" className="btn text sm icon" disabled={disabled || index === count - 1} onClick={() => onMove(1)} aria-label={`${t('ui.v2.moveDown')} (${index + 1})`}><Icon name="down" size={18} /></button>

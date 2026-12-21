@@ -11,15 +11,15 @@ import Tabs from '../components/Tabs.jsx';
 import { useGuild } from './guildContext.js';
 import { statusOf } from './Modules.jsx';
 
-function Collections({ ids }) {
+function Collections({ ids, settings }) {
   const { t } = useI18n();
   const [cid, setCid] = useState(ids[0]);
-  if (ids.length === 1) return <ContentManager key={ids[0]} collection={ids[0]} />;
-  const tabs = ids.map((id) => ({ id, label: t(`ui.content.tabs.${id}`) }));
+  if (ids.length === 1 && !settings) return <ContentManager key={ids[0]} collection={ids[0]} />;
+  const tabs = [...ids, ...(settings ? ['settings'] : [])].map((id) => ({ id, label: t(`ui.content.tabs.${id}`) }));
   return (
     <>
       <Tabs items={tabs} value={cid} onChange={setCid} label={t('ui.tabs.groups')} idPrefix="col" />
-      <div id="col-panel" role="tabpanel" aria-labelledby={`col-${cid}`}><ContentManager key={cid} collection={cid} /></div>
+      <div id="col-panel" role="tabpanel" aria-labelledby={`col-${cid}`}>{cid === 'settings' ? settings : <ContentManager key={cid} collection={cid} />}</div>
     </>
   );
 }
@@ -71,10 +71,13 @@ export default function ModuleEditor() {
       </section>
 
       <section id="command" className="cmd-section" aria-label={t('ui.crumb.command')}>
-        {m.writable ? (
+        {collections.length ? (
+          <Collections
+            key={m.id} ids={collections}
+            settings={m.writable ? <ModuleForm key={m.id} module={m} name={name} onSaved={(module) => mod.setData({ module })} /> : null}
+          />
+        ) : m.writable ? (
           <ModuleForm key={m.id} module={m} name={name} onSaved={(module) => mod.setData({ module })} />
-        ) : collections.length ? (
-          <Collections key={m.id} ids={collections} />
         ) : (
           <div className="panel">
             <h2>{t('modules.discordCmd')}</h2>

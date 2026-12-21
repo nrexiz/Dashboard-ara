@@ -252,7 +252,7 @@
 .cp-scrim { display: none; }
 .cp-pop { position: absolute; z-index: 50; top: calc(100% + 6px); left: 0; width: min(340px, 86vw); display: grid; gap: var(--s3); padding: var(--s3); border-radius: var(--r-lg); background: var(--surface-container-high); border: 1px solid var(--outline-variant); box-shadow: 0 12px 32px rgba(0, 0, 0, .45); animation: fade 160ms var(--ease) backwards; }
 .cp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; border-radius: 10px; background: var(--surface-container-highest, var(--surface-container)); }
-.cp-tabs button { all: unset; box-sizing: border-box; text-align: center; min-height: 36px; display: grid; place-content: center; border-radius: 8px; font-weight: 600; font-size: .9rem; cursor: pointer; color: var(--on-surface-variant); }
+.cp-tabs button { all: unset; box-sizing: border-box; text-align: center; min-height: 36px; grid-auto-flow: column; gap: 6px; align-items: center; display: grid; place-content: center; border-radius: 8px; font-weight: 600; font-size: .9rem; cursor: pointer; color: var(--on-surface-variant); }
 .cp-tabs button.on { background: var(--outline-variant); color: var(--on-surface); }
 .cp-tabs button:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
 .cp-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0; border-radius: 6px; overflow: hidden; }
@@ -287,3 +287,4 @@
   .cp-pop { position: fixed; z-index: 96; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 86vh; overflow: auto; border-radius: var(--r-lg) var(--r-lg) 0 0; padding: var(--s4) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); animation: sheet 200ms var(--ease) backwards; }
   .cp-area { height: 220px; }
 }
+@media (max-width: 600px) { .btn.sm, .cp-tabs button { min-height: 44px; } }

@@ -79,7 +79,7 @@ export default function Modules() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guildId, modules, t]);
 
-  const tabs = [{ id: 'modules', label: t('ui.tabs.modules') }, { id: 'general', label: t('ui.tabs.general'), dot: tab === 'general' }];
+  const tabs = [{ id: 'modules', label: t('ui.tabs.modules') }, { id: 'general', label: t('ui.tabs.general') }];
 
   let body;
   if (tab === 'general') body = <General guildId={guildId} />;

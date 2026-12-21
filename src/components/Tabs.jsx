@@ -92,7 +92,7 @@ export default function Tabs({ items, value, onChange, label, variant = 'pill', 
           onClick={() => onChange(it.id)}
           onKeyDown={(e) => keyMove(e, i)}
         >
-          {it.dot ? <span className="tab-dot" aria-hidden="true" /> : null}
+          {value === it.id ? <span className="tab-dot" aria-hidden="true" /> : null}
           {it.icon || null}
           <span>{it.label}</span>
         </button>

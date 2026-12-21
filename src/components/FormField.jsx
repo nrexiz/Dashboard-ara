@@ -50,7 +50,7 @@ function StringsInput({ id, value, onChange, spec, describedBy, invalid }) {
 }
 
 /** Satu isian form untuk semua tipe field. Path galat memakai `path` (mis. `hubs[0].bitrate`). */
-export default function FormField({ mod, spec, value, onChange, errors, resources, path, labelKey, readOnlyAll }) {
+export default function FormField({ mod, spec, value, onChange, errors, resources, path, labelKey, readOnlyAll, siblings, onSibling }) {
   const { t } = useI18n();
   const fpath = path || spec.key;
   const error = errors?.[fpath];
@@ -161,7 +161,7 @@ export default function FormField({ mod, spec, value, onChange, errors, resource
         <fieldset className="field fieldset" aria-describedby={describedBy}>
           <legend className="label">{label}</legend>
           {help}
-          <V2Editor id={id} spec={spec} value={value} onChange={onChange} errors={errors} path={fpath} disabled={readonly} />
+          <V2Editor id={id} spec={spec} value={value} onChange={onChange} errors={errors} path={fpath} disabled={readonly} resources={resources} siblings={siblings} onSibling={onSibling} />
           {locked}{err}
         </fieldset>
       );

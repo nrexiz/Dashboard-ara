@@ -170,7 +170,7 @@ export default function ColorPicker({ id, value, onChange, nullable = false, dis
           <div className="cp-pop" role="dialog" aria-label={t('ui.color.title')}>
             <div className="cp-tabs" role="tablist" aria-label={t('ui.color.title')}>
               {tabs.map(([k, name]) => (
-                <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{name}</button>
+                <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{tab === k ? <span className="tab-dot" aria-hidden="true" /> : null}{name}</button>
               ))}
             </div>
             <div className="cp-body">

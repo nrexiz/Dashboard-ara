@@ -1,3 +1,4 @@
+import Tabs from '../components/Tabs.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import Markdown from 'react-markdown';
@@ -172,27 +173,11 @@ export default function Docs() {
   const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'guide';
 
   const select = (next) => setParams({ tab: next }, { replace: false });
-  const onKey = (e) => {
-    const i = TABS.indexOf(tab);
-    const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (move == null) return;
-    e.preventDefault();
-    const next = TABS[(i + move + TABS.length) % TABS.length];
-    select(next);
-    document.getElementById(`tab-${next}`)?.focus();
-  };
-
   return (
     <>
       <div className="page-head"><div><h1>{t('docs.title')}</h1><p>{t('docs.lead')}</p></div></div>
-      <div className="tabs" role="tablist" aria-label={t('docs.title')} onKeyDown={onKey}>
-        {TABS.map((k) => (
-          <button key={k} id={`tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls="docs-panel" tabIndex={tab === k ? 0 : -1} onClick={() => select(k)}>
-            {t(`docs.tabs.${k}`)}
-          </button>
-        ))}
-      </div>
-      <div id="docs-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+      <Tabs items={TABS.map((k) => ({ id: k, label: t(`docs.tabs.${k}`) }))} value={tab} onChange={select} label={t('docs.title')} idPrefix="docs" />
+      <div id="docs-panel" role="tabpanel" aria-labelledby={`docs-${tab}`}>
         {tab === 'guide' ? <Guide lang={lang} docsBase={docsBase} /> : tab === 'commands' ? <Commands lang={lang} /> : <Faq lang={lang} />}
       </div>
     </>

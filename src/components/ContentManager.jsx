@@ -11,8 +11,10 @@ import Icon from './Icon.jsx';
 const hex = (n) => (Number.isInteger(n) ? `#${n.toString(16).padStart(6, '0')}` : '#5865f2');
 const typeKeyOf = (cid) => (cid === 'sticky' ? 'mode' : 'response_type');
 const MESSAGE_COLLECTIONS = new Set(['autoresponder', 'sticky']);
-const NOTE = { autoresponder: 'arNote', sticky: 'stickyNote', warnpunish: 'warnpunishNote', reasons: 'reasonsNote', v2: 'v2Note', rrpanels: 'rrpanelsNote', rrentries: 'rrentriesNote', temproles: 'temprolesNote' };
-const DELETE_NOTE = { v2: 'deleteV2Note', rrpanels: 'deleteRrNote', rrentries: 'deleteEntryNote', temproles: 'deleteTempNote' };
+const NOTE = { autoresponder: 'arNote', sticky: 'stickyNote', warnpunish: 'warnpunishNote', reasons: 'reasonsNote', v2: 'v2Note', rrpanels: 'rrpanelsNote', rrentries: 'rrentriesNote', temproles: 'temprolesNote', giveaways: 'giveawaysNote', ticketpanels: 'ticketpanelsNote' };
+const DELETE_NOTE = { v2: 'deleteV2Note', rrpanels: 'deleteRrNote', rrentries: 'deleteEntryNote', temproles: 'deleteTempNote', giveaways: 'deleteGiveawayNote', ticketpanels: 'deleteTicketNote' };
+const ACTIONS_FOR = { ongoing: 'end', ended: 'reroll' };
+const NEW_DEFAULTS = { giveaways: { duration_min: 60 } };
 const TIMED = ['mute', 'tempban', 'temprole'];
 const ROLED = ['temprole', 'role'];
 
@@ -30,7 +32,7 @@ function visible(spec, draft, cid) {
   return true;
 }
 
-const blank = (def) => Object.fromEntries(def.fields.map((f) => [f.key, fallbackValue(f)]));
+const blank = (def) => ({ ...Object.fromEntries(def.fields.map((f) => [f.key, f.type === 'v2map' ? {} : fallbackValue(f)])), ...NEW_DEFAULTS[def.id] });
 
 function useFormatters() {
   const { t, lang } = useI18n();
@@ -59,6 +61,8 @@ function useFormatters() {
     if (cid === 'rrpanels') return t('ui.content.panelTitle', { type: t(`f.rrpanels.panel_type.${it.panel_type}`), name: channelName(it.channel_id) });
     if (cid === 'rrentries') return t('ui.content.entryTitle', { emoji: it.emoji, role: roleName(it.role_id) });
     if (cid === 'temproles') return it.user_name || it.user_id || t('ui.content.unknownUser');
+    if (cid === 'giveaways') return it.prize;
+    if (cid === 'ticketpanels') return it.name;
     return it.trigger;
   };
   const sub = (cid, it) => {
@@ -69,6 +73,8 @@ function useFormatters() {
       return bits.join(', ');
     }
     if (cid === 'reasons') return it.text || '';
+    if (cid === 'giveaways') return t('ui.content.giveawaySub', { status: t(`ui.content.gw.${it.status}`), name: channelName(it.channel_id), n: it.participants || 0, winners: it.winners_count });
+    if (cid === 'ticketpanels') return t('ui.content.ticketSub', { n: (it.questions || []).length });
     if (cid === 'rrpanels') return t('ui.content.panelSub', { n: (it.items || []).length, roles: (it.items || []).map((i) => `${i.emoji ? `${i.emoji} ` : ''}${roleName(i.role_id)}`).join(', ') });
     if (cid === 'rrentries') return t('ui.content.entrySub', { id: it.message_id, name: channelName(it.channel_id) });
     if (cid === 'temproles') return t('ui.content.tempSub', { role: roleName(it.role_id), time: duration(it.expires_in_s) });
@@ -101,8 +107,9 @@ function MessagePreview({ cid, item }) {
   );
 }
 
-const Row = memo(function Row({ cid, def, item, fmt, locked, onEdit, onAskDelete, asking, onConfirm, onCancel, busy }) {
+const Row = memo(function Row({ cid, def, item, fmt, locked, onEdit, onAskDelete, asking, onConfirm, onCancel, onAction, busy }) {
   const { t } = useI18n();
+  const [armed, setArmed] = useState(false);
   const title = fmt.title(cid, item);
   const body = fmt.sub(cid, item);
   const kind = MESSAGE_COLLECTIONS.has(cid) ? item[typeKeyOf(cid)] : null;
@@ -123,7 +130,8 @@ const Row = memo(function Row({ cid, def, item, fmt, locked, onEdit, onAskDelete
         </div>
       ) : (
         <div className="actions dc-actions">
-          <button type="button" className="btn tonal sm" disabled={locked} onClick={onEdit}><Icon name="edit" size={18} /> {t('ui.content.edit')}</button>
+          {def.actions?.length && ACTIONS_FOR[item.status] ? <button type="button" className="btn outline sm" disabled={locked || busy} onBlur={() => setArmed(false)} onClick={() => { setArmed(!armed); if (armed) onAction(ACTIONS_FOR[item.status]); }}>{t(armed ? 'ui.content.confirmAction' : `ui.content.action.${ACTIONS_FOR[item.status]}`)}</button> : null}
+          <button type="button" className="btn tonal sm" disabled={locked || item.status === 'ended'} onClick={onEdit}><Icon name="edit" size={18} /> {t('ui.content.edit')}</button>
           {def.canRemove ? <button type="button" className="btn outline sm" disabled={locked} onClick={onAskDelete} aria-label={`${t('ui.content.remove')}: ${title}`}><Icon name="trash" size={18} /></button> : null}
         </div>
       )}
@@ -148,7 +156,7 @@ function ItemEditor({ def, item, resources, fmt, onDone, onCancel }) {
     if (saving) return;
     setSaving(true); setErrors({}); setFormError(null);
     const typeKey = MESSAGE_COLLECTIONS.has(cid) ? typeKeyOf(cid) : null;
-    const body = Object.fromEntries(def.fields.filter((f) => visible(f, draft, cid) || f.key === typeKey || f.key === 'action').map((f) => [f.key, draft[f.key]]));
+    const body = Object.fromEntries(def.fields.filter((f) => (isNew || !f.createOnly) && (visible(f, draft, cid) || f.key === typeKey || f.key === 'action')).map((f) => [f.key, draft[f.key]]));
     try {
       const path = `/guilds/${guildId}/content/${cid}`;
       const out = isNew ? await api(path, { method: 'POST', body }) : await api(`${path}/${encodeURIComponent(idOf)}`, { method: 'PUT', body });
@@ -164,7 +172,7 @@ function ItemEditor({ def, item, resources, fmt, onDone, onCancel }) {
   };
 
   const set = (key) => (v) => setDraft((d) => ({ ...d, [key]: v }));
-  const unmatched = Object.keys(errors).filter((k) => !def.fields.some((f) => k === f.key || k.startsWith(`${f.key}[`)));
+  const unmatched = Object.keys(errors).filter((k) => !def.fields.some((f) => k === f.key || k.startsWith(`${f.key}[`) || k.startsWith(`${f.key}.`)));
   const lockedKeys = !isNew ? def.lockOnEdit : [];
 
   return (
@@ -173,10 +181,11 @@ function ItemEditor({ def, item, resources, fmt, onDone, onCancel }) {
         <h2>{t(isNew ? 'ui.content.newTitle' : 'ui.content.editTitle')}</h2>
         {formError && !Object.keys(errors).length ? <Alert kind="bad">{errorText(t, formError)}</Alert> : null}
         {unmatched.length ? <Alert kind="bad">{errorText(t, formError)}: {unmatched.join(', ')}</Alert> : null}
-        {def.fields.filter((f) => visible(f, draft, cid)).map((spec) => (
+        {def.fields.filter((f) => f.type !== 'v2map' && (isNew || !f.createOnly) && visible(f, draft, cid)).map((spec) => (
           <FormField
             key={spec.key} mod={cid} spec={lockedKeys.includes(spec.key) ? { ...spec, readonly: true } : spec}
             value={draft[spec.key]} resources={resources} errors={errors} onChange={set(spec.key)}
+            siblings={draft} onSibling={(key, value) => set(key)(value)}
           />
         ))}
       </div>
@@ -240,6 +249,18 @@ export default function ContentManager({ collection }) {
     setBusy(false);
   };
 
+  const act = async (it, name) => {
+    setBusy(true);
+    try {
+      await api(`/guilds/${guildId}/content/${collection}/${encodeURIComponent(idOf(it))}/${name}`, { method: 'POST', body: {} });
+      toast({ kind: 'success', title: t('ui.content.updated'), body: t('ui.content.updatedBody', { name: fmt.title(collection, it) }) });
+      list.reload();
+    } catch (err) {
+      toast({ kind: 'error', title: t('ui.toast.errorTitle'), body: errorText(t, err) });
+    }
+    setBusy(false);
+  };
+
   const full = sorted.length >= def.max;
   return (
     <section className="panel">
@@ -254,7 +275,7 @@ export default function ContentManager({ collection }) {
           {sorted.map((it) => (
             <Row
               key={idOf(it)} cid={collection} def={def} item={it} fmt={fmt} locked={locked} busy={busy} asking={asking === idOf(it)}
-              onEdit={() => setEditing(it)} onAskDelete={() => setAsking(idOf(it))} onCancel={() => setAsking(null)} onConfirm={() => remove(it)}
+              onEdit={() => setEditing(it)} onAskDelete={() => setAsking(idOf(it))} onCancel={() => setAsking(null)} onConfirm={() => remove(it)} onAction={(name) => act(it, name)}
             />
           ))}
         </ul>
