@@ -5,7 +5,9 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://api.aradevelopment.site/api/:path*" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/cdn/icons/:path*", "destination": "https://cdn.discordapp.com/icons/:path*" },
+    { "source": "/cdn/avatars/:path*", "destination": "https://cdn.discordapp.com/avatars/:path*" },
+    { "source": "/((?!api/|cdn/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

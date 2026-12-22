@@ -11,7 +11,10 @@ const securityHeaders = Object.fromEntries(
 );
 
 const apiTarget = process.env.VITE_API_TARGET || 'http://127.0.0.1:3001';
-const proxy = { '/api': { target: apiTarget, changeOrigin: false } };
+const proxy = {
+  '/api': { target: apiTarget, changeOrigin: false },
+  '/cdn': { target: 'https://cdn.discordapp.com', changeOrigin: true, rewrite: (p) => p.replace(/^\/cdn/, '') },
+};
 
 export default defineConfig({
   plugins: [react()],
